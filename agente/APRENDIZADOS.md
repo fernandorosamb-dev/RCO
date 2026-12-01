@@ -14,3 +14,5 @@ Formato: data · sintoma · causa · regra para evitar.
 - 2026-10-22 · OS 323139 e 323175 concluídas no IMAS sem relatório no RCO · nenhum relatório para a extensão baixar · Marcar como concluída direto no RCO (supervisor).
 - 2026-10-22 · 324314 concluída à mão com equipamento errado e 0 fotos · fechamento manual sem conferir · Conferir equipamento e fotos antes de concluir à mão.
 - Ferramenta: escrita de arquivo na pasta do usuário às vezes chega velha; conferir tamanho depois de gravar e regravar se diferente.
+- 2026-12-01 · Dissemos que não havia bebedouro e que eram 6 portões, mas eram 11 bebedouros e 13 portões · o texto da atividade e o local não trazem o equipamento; ele só aparece dentro da OS no IMAS (tabela "Equipamento") · Antes de responder sobre o que a OS é, ler o equipamento/TAG de cada OS no IMAS (ordem_servico_form.php) e não deduzir pela atividade.
+- 2026-12-01 · Troca de área/executor no RCO (Distribuir) gravou só parte das OS na primeira passada · trocar a área sem esperar o salvamento de cada OS · Salvar OS por OS, aguardar, recarregar e conferir a contagem por executor até bater.
