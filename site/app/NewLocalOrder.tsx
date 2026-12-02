@@ -5,6 +5,8 @@ import {useRoleRoster} from "./useRoleRoster";
 import {saoPauloDate} from "./order-deadlines";
 import {IMAS_SYSTEMS} from "./imas-config";
 import EquipmentPicker from "./EquipmentPicker";
+import ScheduleField from "./ScheduleField";
+import {monthRange} from "./schedule-range";
 import type {Role} from "./auth";
 const initial=()=>({activityType:"Corretiva",area:"",collaborator:"",environment:"",floor:"",equipment:"",imasEquipmentCode:"",description:"",imasSystem:"",imasSubject:"",executionStartedAt:saoPauloDate()+"T09:00",completedAt:saoPauloDate()+"T16:00"});
 export default function NewLocalOrder({role}:{role:Role}){
@@ -31,7 +33,7 @@ export default function NewLocalOrder({role}:{role:Role}){
  <label className="field"><span>Sistema</span><select required value={form.imasSystem} onChange={e=>change("imasSystem",e.target.value)}><option value="">Selecione</option>{IMAS_SYSTEMS.map(v=><option key={v}>{v}</option>)}</select></label>
  <EquipmentPicker code={form.imasEquipmentCode} required={false} onChange={code=>change("imasEquipmentCode",code)}/><p className="text-sm text-slate-600">Selecione um equipamento somente quando a OS estiver vinculada a um item cadastrado no IMAS.</p>
  <label className="field"><span>Equipamento / TAG{form.activityType==="Teste de equipamento"?"":" (se aplicável)"}</span><input required={form.activityType==="Teste de equipamento"} maxLength={500} value={form.equipment} onChange={e=>change("equipment",e.target.value)}/></label>
- <div className="grid gap-4 sm:grid-cols-2"><label className="field"><span>Início previsto</span><input required type="datetime-local" value={form.executionStartedAt} onChange={e=>change("executionStartedAt",e.target.value)}/></label><label className="field"><span>Conclusão prevista</span><input required type="datetime-local" value={form.completedAt} onChange={e=>change("completedAt",e.target.value)}/></label></div>
+ <div className="grid gap-4 sm:grid-cols-2"><ScheduleField label="Início" value={form.executionStartedAt} onChange={v=>change("executionStartedAt",v)} {...monthRange(saoPauloDate().slice(0,7))}/><ScheduleField label="Conclusão" value={form.completedAt} onChange={v=>change("completedAt",v)} {...monthRange(saoPauloDate().slice(0,7))}/></div>
  <label className="field"><span>Descrição da solicitação</span><textarea rows={3} maxLength={10000} value={form.description} onChange={e=>change("description",e.target.value)} placeholder="Descreva a manutenção preventiva, o problema ou o teste necessário."/></label>
  <p className="rounded-lg bg-blue-50 p-3 text-sm">As fotos e o relato da execução serão enviados ao encerrar a OS na fila. Criar a OS não registra a baixa.</p>
  <button className="submit-button" type="submit">{busy?<><Loader2 className="animate-spin"/>Enviando…</>:<><Send/>Solicitar criação da OS</>}</button>

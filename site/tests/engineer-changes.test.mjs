@@ -48,9 +48,9 @@ test('supervisor autoriza a edição: aplica, registra e não aplica duas vezes'
   assert.equal(db.prepare('SELECT observations FROM service_reports WHERE public_id=?').get('e1').observations,'Serviço corrigido pelo engenheiro');
   assert.equal(state('e1')[0].state,'applied');assert.equal((await post(decide,{publicId:p,decision:'apply'})).status,409);
 });
-test('edição de horário é padronizada (08:30–16:00, 3 h) e proposta desatualizada é barrada',async()=>{
+test('edição de horário é padronizada (08:00–16:00, 3 h) e proposta desatualizada é barrada',async()=>{
   seed('e3');role='engenheiro';await post(proposals,{publicId:'e3',action:'edit',fields:{executionStartedAt:'2026-10-08T07:00',completedAt:'2026-10-08T07:30'}});
-  const pr=state('e3')[0];assert.deepEqual(JSON.parse(pr.after_json),{executionStartedAt:'2026-10-08T08:30',completedAt:'2026-10-08T11:30'});
+  const pr=state('e3')[0];assert.deepEqual(JSON.parse(pr.after_json),{executionStartedAt:'2026-10-08T08:00',completedAt:'2026-10-08T11:00'});
   db.prepare("UPDATE service_reports SET completed_at='2026-10-08T14:00' WHERE public_id='e3'").run();
   role='supervisor';assert.equal((await post(decide,{publicId:pr.public_id,decision:'apply'})).status,409);assert.equal(state('e3')[0].state,'pending');
   assert.equal((await post(decide,{publicId:pr.public_id,decision:'dismiss'})).status,200);assert.equal(state('e3')[0].state,'dismissed');

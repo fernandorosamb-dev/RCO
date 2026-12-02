@@ -30,7 +30,7 @@ Acesso exclusivo ao Supervisor autenticado. Sem sessão ou com outro perfil: HTT
 ```json
 {
   "schemaVersion": 1,
-  "appVersion": "2026-11-01.144",
+  "appVersion": "2026-12-02.145",
   "minExtensionVersion": "2.3.0",
   "config": {
     "maxFotosSemRevisao": 5,
@@ -71,7 +71,7 @@ Campos obrigatórios (a extensão rejeita se faltarem ou divergirem):
 - OS protegidas nunca são tocadas. OS de testes anteriores só voltam com aprovação no app.
 - Qualquer divergência: a extensão para, não repete Salvar nem fotos e lista em "Para conferir".
 - Envio automático consulta o app a cada minuto (checkbox no popup).
-- Horário não bloqueia: o app entrega `executionStartedAt`/`completedAt` entre 08:30 e 16:00, duração ≥ 3 h, e `imasOpenedAt` ≤ início. A extensão não precisa ajustar nada.
+- Horário não bloqueia: o app entrega `executionStartedAt`/`completedAt` entre 08:00 e 16:00, duração ≥ 3 h, e `imasOpenedAt` ≤ início. A extensão não precisa ajustar nada.
 
 ## Checklist ao mudar o app (ChatGPT)
 1. Mudou campo/rota/formato do Job? Atualize este arquivo e o `/api/imas/contract`.
@@ -88,7 +88,7 @@ Campos obrigatórios (a extensão rejeita se faltarem ou divergirem):
 - 2026-10-09 · app 2026-10-09.122 — adicionado `GET /api/imas/contract`, exclusivo do Supervisor, sem cache; schema 1 e extensão mínima 2.3.0; limite de 5 fotos, OS/publicId protegidos e 13 OS de testes anteriores. Documentados os campos já existentes no envelope da fila e `approvalRequest: null`. Nenhuma alteração no formato dos Jobs ou nas rotas existentes.
 - 2.3.0 — checagem de contrato (`/api/imas/contract`), configuração vinda do app, aviso no popup.
 - 2.2.1 — versão auditada base.
-- 2026-10-09 · app 2026-10-09.123 — regra de horário: o horário deixa de bloquear OS. O app (ao criar, editar, receber do colaborador e ao montar a fila) ajusta `report.executionStartedAt` e `report.completedAt` para ficar entre 08:30 e 16:00 com duração mínima de 3 h, e `report.imasOpenedAt` nunca posterior ao início (padrão: 08:00 do dia do início). Nenhum campo, rota ou formato mudou (schema 1, extensão mínima 2.3.0): a extensão apenas passa a receber valores já coerentes e não encontra mais "Abertura posterior ao início da execução".
+- 2026-10-09 · app 2026-10-09.123 — regra de horário: o horário deixa de bloquear OS. O app (ao criar, editar, receber do colaborador e ao montar a fila) ajusta `report.executionStartedAt` e `report.completedAt` para ficar entre 08:00 e 16:00 com duração mínima de 3 h, e `report.imasOpenedAt` nunca posterior ao início (padrão: 08:00 do dia do início). Nenhum campo, rota ou formato mudou (schema 1, extensão mínima 2.3.0): a extensão apenas passa a receber valores já coerentes e não encontra mais "Abertura posterior ao início da execução".
 - 2026-10-09 · app 2026-10-09.124 — sem mudança de campos, rotas usadas pela extensão ou formato do Job (schema 1; extensão mínima 2.3.0). Mudanças de comportamento do app: (1) a trava de revisão do Fabrício foi retirada — o erro "Revisão do supervisor…" deixa de aparecer; (2) o engenheiro passou a registrar pedidos (aprovar, rejeitar, devolver, editar e executar lote do mês) que só valem após autorização do supervisor; o lote do engenheiro aparece em Pedidos do engenheiro e só é disparado após Autorizar lote, pela página do supervisor com o mesmo evento `rco-imas-batch` já existente; (3) "Rejeitar": OS nova do app é excluída e nunca criada; OS do IMAS tem os dados zerados e volta à fila do colaborador; (4) prazos da elétrica a partir de 16/10; (5) novas rotas internas do app: `/api/reports/proposals`, `/api/reports/proposals/decide`, `/api/reports/reject`, `/api/imas/batch-request` (a extensão não as usa).
 
 ## Ajustes de validação da publicação 124
@@ -111,7 +111,7 @@ Campos obrigatórios (a extensão rejeita se faltarem ou divergirem):
 Schema 1 e extensão mínima 2.3.0 preservados. Nenhum arquivo da extensão foi alterado. Nenhuma OS real foi executada no teste/publicação.
 
 - Timeout: consultas da fila e do estado da automação, e Aprovar, verificam pedidos processing sem atualização de pedido nem diagnóstico há mais de 30 minutos. Uma atualização atômica muda somente esse pedido para failed e registra "execução sem resposta da extensão". A OS volta à Revisão e permite nova aprovação; nenhum upload, criação, baixa ou reenvio é feito por esse caminho. A reapresentação continua exigindo o fingerprint atual. Uma resposta recente ou concorrente impede a expiração.
-- Datas: início e conclusão no mesmo dia (dia do início válido), ambos entre 08:30 e 16:00, duração mínima 3 horas e abertura ≤ início. Datas de dias diferentes geram aviso não bloqueante nos formulários. Criação, edição, propostas do engenheiro e Job usam essa regra. A fila normaliza retornos legados sem regravar o histórico. Ausência/data futura continua usando o recebimento original como referência, antes da padronização. A regra de 3 horas desta publicação prevalece sobre a exceção de duração da v131; em retornos muito cedo, o horário padronizado pode ser posterior ao envio e deve ser conferido antes da execução. Não usa a data da automação.
+- Datas: início e conclusão no mesmo dia (dia do início válido), ambos entre 08:00 e 16:00, duração mínima 3 horas e abertura ≤ início. Datas de dias diferentes geram aviso não bloqueante nos formulários. Criação, edição, propostas do engenheiro e Job usam essa regra. A fila normaliza retornos legados sem regravar o histórico. Ausência/data futura continua usando o recebimento original como referência, antes da padronização. A regra de 3 horas desta publicação prevalece sobre a exceção de duração da v131; em retornos muito cedo, o horário padronizado pode ser posterior ao envio e deve ser conferido antes da execução. Não usa a data da automação.
 - Evidência de encerramento: ter número oficial e não ter downloadedAt não comprova conclusão. O alerta "Concluída no IMAS, sem baixa no app" exige diagnóstico de conclusão, ou confirmação conhecida do Supervisor (323902). O alerta não altera downloadedAt nem libera a OS protegida. Conferir baixas é a ação da extensão; o app não a simula.
 - Corretivas no Acompanhamento mantêm as abas e passam a mostrar data/hora da última tentativa, etapa e último erro de diagnóstico. Não expõem controles brutos.
 
@@ -180,3 +180,4 @@ GET /api/imas/queue passa a preservar Job válido e fingerprint aprovado durante
 - `Job.report` passa a trazer `imasEquipmentCode` e `imasEquipmentName` (opcionais; schema continua 1).
 - OS corretiva sem `imasEquipmentCode` fica com erro "FALTA EQUIPAMENTO" e não entra na fila de execução.
 - A extensão deve adicionar esse equipamento na OS do IMAS ao encerrar (a etapa na extensão vem em versão separada).
+- 2026-12-02 · app 2026-12-02.145 — data e hora livres para o colaborador: preventivas escolhem qualquer dia de 01 a 20 do mês (inclusive passado, sem limite de dias após o início); corretivas e testes, de 01 ao último dia do mês; horário só entre 08:00 e 16:00 (antes 08:30). Contrato (schema 1) inalterado.

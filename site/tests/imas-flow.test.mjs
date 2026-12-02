@@ -49,10 +49,10 @@ const remove=publicId=>deletion.DELETE(new Request('https://rco.test/api/reports
 test('exclusão exige supervisor e preserva fotos; bloqueia OS vinculada e novo vínculo após excluir',async()=>{role='supervisor';const first=await(await local.POST(request(body()))).json();role='civil';assert.equal((await remove(first.publicId)).status,403);role='supervisor';assert.equal((await remove(first.publicId)).status,200);assert.equal(db.prepare('SELECT status FROM service_reports WHERE public_id=?').get(first.publicId).status,'Excluída');assert.equal(db.prepare('SELECT count(*) n FROM report_photos WHERE report_public_id=?').get(first.publicId).n,1);assert.equal((await bind(first.publicId,'999996')).status,404);const second=await(await local.POST(request(body()))).json();assert.equal((await bind(second.publicId,'999995')).status,200);assert.equal((await remove(second.publicId)).status,409);});
 
 test('abertura automática usa horário de São Paulo e recusa executor digitado fora do cadastro',async()=>{role='supervisor';const result=await local.POST(request(body({imasOpenedAt:''})));assert.equal(result.status,201);const saved=await result.json();const row=db.prepare('SELECT imas_opened_at FROM service_reports WHERE public_id=?').get(saved.publicId);assert.match(row.imas_opened_at,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);assert.equal((await local.POST(request(body({collaborator:'Nome livre'})))).status,400);});
-test('horário não é impeditivo: abertura posterior ao início e janela fora de 08:30–16:00 saem ajustadas na fila',()=>{
+test('horário não é impeditivo: abertura posterior ao início e janela fora de 08:00–16:00 saem ajustadas na fila',()=>{
   const job=imasJob({...report,executionStartedAt:'2026-10-08T07:40',completedAt:'2026-10-08T08:10',imasOpenedAt:'2026-10-08T17:42'});
   assert.ok(job.ready,job.errors.join(','));
-  assert.equal(job.report.executionStartedAt,'2026-10-08T08:30');assert.equal(job.report.completedAt,'2026-10-08T11:30');assert.equal(job.report.imasOpenedAt,'2026-10-08T08:00');
+  assert.equal(job.report.executionStartedAt,'2026-10-08T08:00');assert.equal(job.report.completedAt,'2026-10-08T11:00');assert.equal(job.report.imasOpenedAt,'2026-10-08T08:00');
 });
 
 const rosterApi=await import(pathToFileURL(join(dir,'roster-api.mjs')));

@@ -1,6 +1,6 @@
 // Janela de execução do IMAS: o horário NUNCA bloqueia o envio; o app ajusta os valores.
-// Regras: início e fim entre 08:30 e 16:00, duração mínima de 3 h, abertura nunca depois do início.
-export const SCHEDULE = {startMin: 8 * 60 + 30, endMax: 16 * 60, minDuration: 180, defaultOpening: 8 * 60};
+// Regras: início e fim entre 08:00 e 16:00, duração mínima de 3 h, abertura nunca depois do início.
+export const SCHEDULE = {startMin: 8 * 60, endMax: 16 * 60, minDuration: 180, defaultOpening: 8 * 60};
 const FORMAT = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/;
 const parse = (value: string) => {
   const m = FORMAT.exec(value || "");
@@ -48,5 +48,5 @@ export function normalizeReportSchedule(startValue:string,endValue:string,opened
 /** Aviso não bloqueante: o dia de execução prevalece na normalização. */
 export function scheduleWarning(start:string,end:string){
  const s=parse(start),e=parse(end);if(!s||!e)return "";
- return s.date!==e.date?`Início e conclusão devem ser no mesmo dia. Sugestão: concluir em ${s.date.split("-").reverse().join("/")}. Ao enviar ao IMAS, o app ajusta para esse dia, entre 08:30 e 16:00, com mínimo de 3 horas.`:"";
+ return s.date!==e.date?`Início e conclusão devem ser no mesmo dia. Sugestão: concluir em ${s.date.split("-").reverse().join("/")}. Ao enviar ao IMAS, o app ajusta para esse dia, entre 08:00 e 16:00, com mínimo de 3 horas.`:"";
 }
